@@ -147,7 +147,10 @@ int fft_channelizer_impl::get_output_queue_size() { return d_outstanding; }
 int fft_channelizer_impl::get_output_max_queue_size()
 {
     int tmp = d_max_outstanding;
-    d_max_outstanding = 0;
+    // Carry the still-outstanding depth forward as the next interval's starting
+    // peak, rather than resetting to 0: a queue that stays full without growing
+    // must keep reading full instead of collapsing to 0.
+    d_max_outstanding = d_outstanding;
     return tmp;
 }
 
