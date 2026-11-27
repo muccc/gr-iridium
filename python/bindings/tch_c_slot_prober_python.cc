@@ -12,7 +12,7 @@
 /* BINDTOOL_GEN_AUTOMATIC(0)                                                       */
 /* BINDTOOL_USE_PYGCCXML(0)                                                        */
 /* BINDTOOL_HEADER_FILE(tch_c_slot_prober.h)                                        */
-/* BINDTOOL_HEADER_FILE_HASH(77c89939d348e719fd93dd1d04a7a536)                     */
+/* BINDTOOL_HEADER_FILE_HASH(1865a0ffb2b53f7286a4bc867791a7a2)                     */
 /***********************************************************************************/
 
 #include <pybind11/complex.h>
@@ -64,6 +64,11 @@ void bind_tch_c_slot_prober(py::module& m)
 
         .def("get_n_outstanding",&tch_c_slot_prober::get_n_outstanding,
             D(tch_c_slot_prober,get_n_outstanding)
+        )
+
+
+        .def("get_max_outstanding",&tch_c_slot_prober::get_max_outstanding,
+            D(tch_c_slot_prober,get_max_outstanding)
         )
 
         ;

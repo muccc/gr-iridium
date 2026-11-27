@@ -214,6 +214,7 @@ private:
     std::map<uint64_t, tch_c_probe_info> d_probes;
     std::multiset<uint64_t> d_unacked_times;
     int d_outstanding;
+    int d_max_outstanding;
     uint64_t d_newest;
     uint64_t d_n_probes;
     uint64_t d_n_dropped;
@@ -306,6 +307,14 @@ public:
     uint64_t get_n_dropped_probes() override { return d_n_dropped; }
     uint64_t get_n_ring_alerts() override { return d_n_iras; }
     int get_n_outstanding() override { return d_outstanding; }
+    int get_max_outstanding() override
+    {
+        int tmp = d_max_outstanding;
+        // Carry the still-outstanding depth forward (see fft_channelizer) so a
+        // queue that stays full keeps reading full instead of collapsing to 0.
+        d_max_outstanding = d_outstanding;
+        return tmp;
+    }
 
     int work(int noutput_items,
              gr_vector_const_void_star& input_items,

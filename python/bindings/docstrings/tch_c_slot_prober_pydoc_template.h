@@ -39,4 +39,7 @@
 
  static const char *__doc_gr_iridium_tch_c_slot_prober_get_n_outstanding = R"doc()doc";
 
+
+ static const char *__doc_gr_iridium_tch_c_slot_prober_get_max_outstanding = R"doc()doc";
+
   

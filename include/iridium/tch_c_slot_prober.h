@@ -80,6 +80,9 @@ public:
     virtual uint64_t get_n_dropped_probes() = 0;
     virtual uint64_t get_n_ring_alerts() = 0;
     virtual int get_n_outstanding() = 0;
+    // Peak outstanding probes since the last call (reset on read), mirroring the
+    // channelizer's get_output_max_queue_size() so both can feed one q_max figure.
+    virtual int get_max_outstanding() = 0;
 };
 
 } // namespace iridium

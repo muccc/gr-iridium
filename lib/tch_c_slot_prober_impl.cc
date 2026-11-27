@@ -256,6 +256,7 @@ tch_c_slot_prober_impl::tch_c_slot_prober_impl(double center_frequency,
       d_symbols(TCH_C_MAX_SYMBOLS + 1),
       d_next_id(TCH_C_PROBE_ID_BASE),
       d_outstanding(0),
+      d_max_outstanding(0),
       d_newest(0),
       d_n_probes(0),
       d_n_dropped(0),
@@ -520,6 +521,9 @@ uint64_t tch_c_slot_prober_impl::publish_probe(int type,
                      position, slot,          uplink,  false };
     d_unacked_times.insert(t_first_uw_ns);
     d_outstanding++;
+    if (d_outstanding > d_max_outstanding) {
+        d_max_outstanding = d_outstanding;
+    }
     d_newest = std::max(d_newest, t_first_uw_ns);
     d_n_probes++;
     if (uplink) {

@@ -705,6 +705,10 @@ class FlowGraph(gr.top_block):
                 size += converter.get_output_queue_size()
         else:
             size += self._channelizer.get_output_queue_size()
+        # The slot prober keeps its own queue of probes to the TCH_C demodulators.
+        # Report whichever of the two is deeper.
+        if self._tch_c_slot_prober:
+            size = max(size, self._tch_c_slot_prober.get_n_outstanding())
         return size
 
     def get_max_queue_size(self):
@@ -714,6 +718,12 @@ class FlowGraph(gr.top_block):
                 size += converter.get_output_max_queue_size()
         else:
             size += self._channelizer.get_output_max_queue_size()
+        # The slot prober keeps its own queue of probes to the TCH_C demodulators.
+        # Report whichever of the two peaked higher this interval. Call the prober
+        # unconditionally so its peak is read (and reset) in lock step with the
+        # channelizer's, even when the channelizer happened to peak higher.
+        if self._tch_c_slot_prober:
+            size = max(size, self._tch_c_slot_prober.get_max_outstanding())
         return size
 
     def get_n_dropped_bursts(self):
