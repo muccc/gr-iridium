@@ -175,6 +175,7 @@ private:
                         int64_t begin_ns);
     void
     probe_ul_slot(const tch_c_sat_track& track, int64_t frame, int slot, int64_t t_ns);
+    int ul_front_margin() const;
     void ul_slot_window(double p, double s, int64_t* first, int64_t* end) const;
     uint64_t ul_search(const gr_complex* x,
                        int64_t first,

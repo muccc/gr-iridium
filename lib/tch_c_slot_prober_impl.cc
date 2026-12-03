@@ -1086,8 +1086,21 @@ void tch_c_slot_prober_impl::probe_ul_back(const tch_c_sat_track& tr, uint64_t b
 }
 
 /*
+ * The samples a UL probe reads before the earliest UW of its search: the survey window
+ * of fine_timing() or the taps of extract(), whichever is longer (TCH_C1 has the longest
+ * of the types), and what fine_timing() can move the UW by.
+ */
+int tch_c_slot_prober_impl::ul_front_margin() const
+{
+    long ef, ee;
+    d_survey.extract_span(1, 0, &ef, &ee);
+    return (int)std::max<long>(d_survey.uw_offset(1), -ef) + d_survey.timing_margin(1) +
+           1;
+}
+
+/*
  * The samples a UL probe around p (search +-s seconds) reads: the search window (and
- * the margin of fine_timing()) and the extraction of a burst at its end.
+ * the margin of fine_timing()) and the extraction of a burst at either end of it.
  */
 void tch_c_slot_prober_impl::ul_slot_window(double p,
                                             double s,
@@ -1095,8 +1108,7 @@ void tch_c_slot_prober_impl::ul_slot_window(double p,
                                             int64_t* end) const
 {
     const double S = s * d_sample_rate;
-    *first = (int64_t)std::floor(p - S) - d_survey.uw_offset(1) -
-             d_survey.timing_margin(1) - 1;
+    *first = (int64_t)std::floor(p - S) - ul_front_margin();
     long ef, ee;
     d_survey.extract_span(1, p + S + d_survey.timing_margin(1), &ef, &ee);
     *end = std::max<int64_t>(*first + d_survey.window_capacity(s > UL_WIDE_S), ee);
@@ -1273,8 +1285,8 @@ void tch_c_slot_prober_impl::probe_ul_sweep(const tch_c_sat_track& tr,
     const double sps = d_survey.samples_per_symbol(1);
     const double S =
         std::min(UL_SWEEP_S * d_sample_rate,
-                 0.5 * (d_survey.window_capacity(true) - d_survey.uw_offset(1) -
-                        d_survey.timing_margin(1) - (TCH_C_UW_LENGTH + 6) * sps) -
+                 0.5 * (d_survey.window_capacity(true) - ul_front_margin() -
+                        (TCH_C_UW_LENGTH + 6) * sps) -
                      2);
     const double span_ms = 2 * S / d_sample_rate * 1e3;
 
